@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookbook anti-gaspi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cookbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un outil de cuisine qu'on ouvre devant le frigo
+   IDEA une boîte à fiches recettes avec intercalaires colorés, un par ingrédient
+   PICTURE les intercalaires + la bande couleur de l'ingrédient, puis les fiches elles-mêmes
+   COLOUR blanc, encre brun-noir, une couleur par ingrédient (yaourt laiteux, pâtes blé dur, légumes vert...)
+   TYPE Young Serif pour les titres, Figtree pour le texte
+   LAYOUT intercalaires sur une ligne qui défile, bande pleine largeur, fiches en grille 2 colonnes > 1000px, 1 colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1a17,#f2ede6);--soft:light-dark(#6b625a,#b3a99e);--card:light-dark(#ffffff,#211d18);--line:light-dark(#e6e0d8,#3a332b);--chip:light-dark(#f4f0ea,#2c2620);--ice:light-dark(#d8ecff,#1f3a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{padding:22px 0 0}
+header.top h1{font-size:clamp(26px,3.4vw,34px)}
+header.top p{margin:4px 0 0;color:var(--soft);max-width:70ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;scrollbar-width:thin}
+.tabs a{flex:none;text-decoration:none;color:#1d1a17;background:var(--c);padding:12px 16px 10px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;opacity:.72;transform:translateY(4px);transition:transform .15s,opacity .15s}
+.tabs a span{font-size:13px;background:rgba(255,255,255,.55);border-radius:99px;padding:0 7px}
+.tabs a[aria-current=page]{opacity:1;transform:none}
+.tabs a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.band{background:var(--c);color:#1d1a17;padding:clamp(22px,3.5vw,44px) 0}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end}
+.band h2{font-size:clamp(40px,6vw,64px)}
+.band .count{font-weight:600;margin-top:6px}
+.band .tip{background:rgba(255,255,255,.6);border-radius:14px;padding:16px 18px;font-size:16px}
+.band .tip b{display:block;margin-bottom:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0}
+.filters .lab{font-weight:600;margin-right:4px}
+.filters button,.filters label{font:inherit;font-size:15px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters input{width:18px;height:18px;accent-color:var(--ink)}
+.brk{flex-basis:100%;height:0}
+.meta .cu{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px;padding-bottom:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:22px}
+.uses{display:flex;flex-wrap:wrap;gap:6px}
+.uses a{font-size:13px;color:#1d1a17;background:var(--c);text-decoration:none;border-radius:99px;padding:2px 10px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:14px;background:var(--chip);border-radius:8px;padding:3px 9px;white-space:nowrap}
+.meta .fz{background:var(--ice)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px}
+.body h4{margin:0 0 4px;font-size:14px;color:var(--soft);font-weight:700}
+.body ul,.body ol{margin:0;padding-left:20px}
+.body li{margin:3px 0}
+.body ol li::marker{font-weight:700}
+.notes{border-top:1px solid var(--line);padding-top:10px;font-size:15px;display:grid;gap:4px}
+.notes b{font-weight:700}
+.notes a{color:inherit;text-decoration-thickness:2px;text-underline-offset:2px}
+.empty{padding:30px;border:1px dashed var(--line);border-radius:16px;color:var(--soft);text-align:center}
+.freeze{background:var(--ice);padding:clamp(24px,3.5vw,44px) 0;margin-top:12px}
+.freeze .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 48px}
+.freeze h2{font-size:clamp(28px,3.4vw,38px)}
+.freeze ul{margin:0;padding-left:20px;columns:2 280px;column-gap:40px}
+.freeze li{margin:0 0 8px;break-inside:avoid}
+footer{padding:20px 0 40px;color:var(--soft);font-size:14px}
+@media(max-width:720px){.band .wrap,.freeze .wrap,.body{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tabs a{transition:none}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1>Cookbook anti-gaspi</h1>
+  <p>Des recettes rapides rangées par ce qui traîne au frigo. Rice cooker, airfryer, micro-ondes, poêle, casserole : le moins de vaisselle possible.</p>
+  <nav class="tabs" id="tabs" aria-label="Ingrédients"></nav>
+</header>
+<section class="band" id="band"></section>
+<main class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Filtres"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<section class="freeze">
+  <div class="wrap">
+    <h2>Le coin congélation</h2>
+    <ul>
+      <li>Refroidir vite (moins de 2 h à température ambiante), puis congeler en portions individuelles, à plat dans des sacs : ça décongèle en quelques minutes.</li>
+      <li>Riz cuit : congeler dans l'heure qui suit la cuisson, réchauffer bien chaud, une seule fois.</li>
+      <li>Écrire la date sur le sachet. La plupart des plats cuisinés : 3 mois.</li>
+      <li>Se congèlent mal : sauces au yaourt cru, pommes de terre en morceaux, pâtes en sauce crémeuse.</li>
+      <li>Décongeler au frigo la veille, ou directement au micro-ondes (mode décongélation, puis chauffe en remuant).</li>
+    </ul>
+  </div>
+</section>
+<footer class="wrap">Temps indicatifs : chaque airfryer et micro-ondes chauffe un peu différemment, vérifie la cuisson la première fois. Calories : estimations hautes par portion (portions les moins nombreuses, hauts de cuisse, haché à 15-20 %, yaourt grec, crème entière), à ±15 %. Liens « À trouver » : recherches Amazon, pas un produit précis ; les épiceries asiatiques, orientales ou indiennes vendent tout ça, souvent moins cher.</footer>
+<script>
+{
+const ING={
+  yaourt:{n:"Yaourt",c:"#dfe9f5",tip:"Chauffé fort, le yaourt tranche (il fait des grains). Ajoute-le hors du feu, ou mélange-le d'abord avec 1 c.c. de maïzena. Il remplace la crème fraîche presque partout. Une sauce au yaourt cru ne se congèle pas ; un plat cuisiné au yaourt, si."},
+  fromage:{n:"Fromage & crème",c:"#fde3a7",tip:"Le fromage râpé se congèle très bien en sachet et s'utilise directement surgelé. Crème liquide entamée : 3 jours au frigo, ou congelée en bac à glaçons (elle graine un peu, sans importance en cuisson). La crème entière supporte l'ébullition, contrairement au yaourt ; la crème légère peut trancher avec un ingrédient acide."},
+  riz:{n:"Riz",c:"#efe4c8",tip:"Riz cuit : 1 jour au frigo, ou congelé dans l'heure qui suit la cuisson. Il se réchauffe au micro-ondes avec 1 c.s. d'eau, couvert. Le riz sauté se fait avec du riz froid de la veille."},
+  pates:{n:"Pâtes",c:"#f6cd4c",tip:"Pour congeler, cuire 2 min de moins que le paquet. Les sauces se congèlent mieux que les pâtes : congèle la sauce seule et refais les pâtes en 10 min."},
+  patates:{n:"Patates",c:"#d4a76a",tip:"Crues ou en morceaux, elles deviennent aqueuses au congélateur ; en purée (hachis) elles tiennent très bien. Micro-ondes pour précuire en 8 min, airfryer pour le croustillant : le bon duo."},
+  lentilles:{n:"Lentilles & dahl",c:"#b3bd72",tip:"Corail : 15 à 20 min sans trempage, elles fondent, parfaites pour un dahl. Vertes ou blondes : 25 à 30 min, elles restent entières. Le dahl épaissit en refroidissant : rallonge d'eau au réchauffage. Il se congèle très bien, 3 mois. Base de tous les dahls ici : environ 4 fois le poids des lentilles corail en liquide (eau + tomates + coco)."},
+  legumes:{n:"Légumes surgelés",c:"#8cc46b",tip:"Pas besoin de décongeler : directement dans la poêle à feu vif, l'airfryer, l'eau des pâtes ou sur le riz du rice cooker. Retire un peu d'eau du riz : ils en rendent."},
+  viande:{n:"Viande",c:"#ea7a6c",tip:"Congèle la viande crue dans sa marinade, à plat dans un sac : elle marine pendant la décongélation (une nuit au frigo). Volaille cuite à 74 °C à cœur, jus clair."},
+  oeufs:{n:"Œufs",c:"#f5a94a",tip:"Test fraîcheur dans un verre d'eau : l'œuf qui coule est frais, celui qui se dresse est à finir vite, celui qui flotte part à la poubelle."},
+  tout:{n:"Tout",c:"#e3ddd4",tip:"Choisis un ingrédient dans les intercalaires : chaque recette apparaît sur la page de chaque ingrédient qu'elle utilise."}
+};
+const CUI={med:"Méditerranéenne (tout)",gre:"Grecque",ita:"Italienne",esp:"Espagnole",tur:"Turque",mar:"Marocaine",ara:"Arabe",ind:"Indienne",jap:"Japonaise",tha:"Thaïlandaise",asi:"Asiatique",fra:"Française",ang:"Anglo-saxonne",mex:"Mexicaine"};
+const GROUP={med:["gre","ita","esp","tur"]};
+const GEAR={rc:"Rice cooker",af:"Airfryer",mo:"Micro-ondes",po:"Poêle",ca:"Casserole"};
+const RIZ="sans le riz (+ 270 kcal pour 75 g de riz cru)";
+const R=[
+{n:"Poulet tandoori au yaourt",x:[["Épices tandoori","rayon épices ou épicerie indienne","epices tandoori"]],c:"ind",k:400,kn:"sans le riz (+ 270 kcal pour 75 g de riz cru)",u:["yaourt","viande"],g:["af"],t:"25 min + 30 min de marinade",v:"saladier + panier",vn:2,p:"3 à 4",fz:"Oui, 3 mois : cuit, ou cru dans sa marinade (sac à plat).",b:"Doubler sans souci ; cuire en 2 fournées pour ne pas surcharger le panier.",
+ i:["600 g de poulet (hauts de cuisse ou blancs) en gros morceaux","1 yaourt nature (125 g)","1 c.s. d'épices tandoori ou de curry + 1 c.c. de paprika","1 gousse d'ail râpée (ou 1 c.c. d'ail en poudre)","Jus d'1/2 citron, 1 c.c. de sel, 1 c.s. d'huile"],
+ s:["Mélanger yaourt, épices, ail, citron, sel et huile dans un saladier, ajouter le poulet. Laisser 30 min, ou toute la nuit au frigo.","Étaler dans le panier sans superposer.","200 °C, 16 à 20 min, retourner à mi-cuisson.","Servir avec du riz et la sauce yaourt-ail."]},
+{n:"Sauce yaourt, ail et citron",c:"gre",k:80,kn:"avec un yaourt grec ; environ 50 avec un yaourt nature",u:["yaourt"],g:[],t:"5 min",v:"1 bol",vn:1,p:"2 à 3",fz:"Non : le yaourt se sépare. 3 jours au frigo.",
+ i:["1 yaourt (125 g)","1/2 gousse d'ail râpée","1 c.s. de jus de citron","Sel, poivre","Herbes fraîches ou surgelées (ciboulette, menthe, aneth, persil)","Option tzatziki : 1/4 de concombre râpé et pressé"],
+ s:["Tout mélanger.","Laisser 10 min que l'ail infuse.","Variantes : + moutarde et miel pour des nuggets, + sriracha pour un bowl, + curry pour des patates."]},
+{n:"Pâtes à la turque, yaourt à l'ail et beurre au paprika",c:"tur",k:850,kn:"",u:["pates","yaourt","viande"],g:["ca","po"],t:"20 min",v:"casserole + poêle + bol",vn:3,p:"2",fz:"La viande oui (3 mois) ; la sauce yaourt non, à refaire au moment.",
+ i:["200 g de pâtes courtes","250 g de viande hachée + 1 oignon","1 yaourt (125 g) + 1 gousse d'ail râpée + sel","30 g de beurre + 1 c.c. de paprika (piment si tu aimes)","Menthe séchée, cumin (option)"],
+ s:["Cuire les pâtes.","Pendant ce temps, poêler l'oignon puis la viande ; sel, poivre, cumin.","Mélanger yaourt, ail et sel, à température ambiante.","Fondre le beurre avec le paprika 30 s (poêle vidée ou micro-ondes).","Dans l'assiette : pâtes, viande, yaourt à l'ail, beurre rouge par-dessus."]},
+{n:"Curry de poulet crémeux au yaourt",c:"ind",k:420,kn:"sans le riz (+ 270 kcal pour 75 g de riz cru)",u:["yaourt","viande","legumes","riz"],g:["po","rc"],t:"25 min",v:"sauteuse + cuve du rice cooker",vn:2,p:"4",fz:"Oui, 3 mois. La sauce peut grainer un peu : bien remuer en réchauffant.",b:"Idéal en grosse quantité : x2 dans un faitout.",
+ i:["600 g de poulet en dés","1 oignon, huile, sel","2 c.s. de curry","1 boîte de tomates concassées (400 g)","300 g de légumes surgelés","2 yaourts (250 g) + 1 c.c. de maïzena"],
+ s:["Lancer le riz au rice cooker.","Dorer oignon et poulet 5 min, ajouter le curry 1 min.","Ajouter tomates et légumes surgelés, couvrir, 12 min à feu moyen.","Hors du feu, incorporer yaourt + maïzena. Remettre 2 min à feu doux, sans bouillir."]},
+{n:"Gâteau au yaourt à l'airfryer",c:"fra",k:400,kn:"par part",u:["yaourt","oeufs"],g:["af"],t:"40 min",v:"saladier + moule",vn:2,p:"6 parts",fz:"Oui, 3 mois en parts emballées ; 30 s au micro-ondes pour décongeler.",
+ i:["1 yaourt nature (125 g) : le pot sert de mesure","2 pots de sucre (ou 1,5)","3 pots de farine + 1 sachet de levure chimique","3 œufs","1/2 pot d'huile","Zeste de citron ou vanille (option)"],
+ s:["Mélanger dans l'ordre : yaourt, sucre, œufs, farine + levure, huile.","Verser dans un moule beurré qui rentre dans le panier (18 à 20 cm).","160 °C, 25 à 30 min. Si le dessus brunit trop vite, couvrir d'alu après 15 min.","C'est cuit quand une lame ressort sèche."]},
+{n:"One pot rice cooker : poulet soja et légumes",x:[["Huile de sésame grillé","rayon asiatique","huile de sesame grille"]],c:"asi",k:620,kn:"plat complet",u:["riz","viande","legumes"],g:["rc"],t:"45 min, dont 5 actives",v:"cuve + 1 bol",vn:2,p:"3 à 4",fz:"Oui, 2 mois. Congeler dans l'heure qui suit la cuisson.",b:"Jusqu'à la capacité de la cuve, en gardant les proportions.",
+ i:["300 g de riz rincé (≈ 2 verres doseurs du rice cooker)","Eau jusqu'au trait 2, moins 2 c.s.","400 g de poulet en dés de 2 cm","3 c.s. de sauce soja + 1 c.c. d'huile de sésame + 1 gousse d'ail + 1 c.c. de gingembre","250 g de légumes surgelés (petits pois-carottes, poêlée asiatique)"],
+ s:["Riz rincé et eau dans la cuve (retirer 2 c.s. : les légumes rendent de l'eau).","Mélanger poulet, soja, sésame, ail et gingembre dans un bol.","Poser le poulet puis les légumes sur le riz, sans mélanger.","Cuisson normale, puis 10 min en maintien au chaud. Mélanger et servir."]},
+{n:"Riz sauté express",c:"asi",k:620,kn:"avec lardons",u:["riz","oeufs","legumes","viande"],g:["po"],t:"15 min",v:"1 poêle",vn:1,p:"2",fz:"Oui, 2 mois.",
+ i:["2 bols de riz cuit froid (de la veille)","2 œufs","200 g de légumes surgelés","Restes de viande, jambon ou lardons (option)","2 c.s. de sauce soja, 1 oignon, huile"],
+ s:["Poêle très chaude + huile : faire sauter oignon et légumes surgelés 4 min.","Pousser sur le côté, brouiller les œufs dans l'espace libre.","Ajouter riz et viande, sauter 4 à 5 min en écrasant les mottes.","Soja, poivre, servir."]},
+{n:"Riz tomate-chorizo au rice cooker",x:[["Paprika fumé (pimentón)","rayon épices","paprika fume"]],c:"esp",k:450,kn:"plat complet",u:["riz","viande","legumes"],g:["rc"],t:"45 min, dont 5 actives",v:"cuve",vn:1,p:"4",fz:"Oui, 2 mois. Congeler dans l'heure qui suit la cuisson.",b:"Se double facilement si la cuve le permet.",
+ i:["300 g de riz rincé","1 boîte de tomates concassées (400 g)","100 g de chorizo en rondelles (ou saucisses, poulet)","200 g de légumes surgelés (poivrons, petits pois)","1 cube de bouillon émietté, 1 c.c. de paprika fumé"],
+ s:["Riz dans la cuve, tomates par-dessus, compléter l'eau jusqu'au trait 2 (la tomate compte comme de l'eau).","Ajouter cube et paprika, mélanger.","Chorizo et légumes sur le dessus.","Cuisson normale, 10 min de repos, mélanger. Un petit fond qui accroche, c'est normal."]},
+{n:"Poêlée de poulet teriyaki et légumes",c:"jap",k:430,kn:"sans le riz (+ 270 kcal pour 75 g de riz cru)",u:["viande","legumes","riz"],g:["po","rc"],t:"20 min",v:"poêle + cuve + 1 verre",vn:3,p:"3",fz:"Oui, 3 mois, avec ou sans le riz.",b:"Se double sans problème.",
+ i:["500 g de poulet en lamelles","400 g de légumes surgelés (poêlée asiatique, haricots verts)","Sauce : 4 c.s. de soja, 2 c.s. de miel, 1 c.s. de vinaigre, 1 c.c. de maïzena, 4 c.s. d'eau","Ail et gingembre"],
+ s:["Lancer le riz.","Dorer le poulet 5 min, réserver.","Légumes surgelés à feu vif 6 min.","Remettre le poulet, verser la sauce mélangée, 2 min jusqu'à ce qu'elle nappe."]},
+{n:"Tout à l'airfryer : poulet et patates",c:"fra",k:950,kn:"hauts de cuisse avec la peau, sans la sauce",u:["patates","viande","yaourt"],g:["af"],t:"35 min",v:"panier + saladier",vn:2,p:"2 à 3",fz:"Le poulet oui (3 mois). Les patates rôties se réchauffent mal : les faire à la demande.",
+ i:["4 hauts de cuisse ou pilons","500 g de pommes de terre en quartiers, avec la peau","2 c.s. d'huile","1 c.c. de paprika, 1 c.c. d'herbes de Provence, ail en poudre, sel","Sauce yaourt-ail pour servir"],
+ s:["Enrober patates et poulet d'huile et d'épices dans un saladier.","Patates seules au fond du panier, 10 min à 200 °C.","Poulet par-dessus, 20 à 22 min à 200 °C, retourner une fois.","Vérifier : jus clair, 74 °C à cœur."]},
+{n:"Smashed potatoes et sauce yaourt",c:"ang",k:350,kn:"sans la sauce (+ 40)",u:["patates","yaourt"],g:["mo","af"],t:"25 min",v:"bol + panier",vn:2,p:"2",fz:"Non : texture farineuse après congélation.",
+ i:["500 g de petites pommes de terre","2 c.s. d'huile, sel, paprika ou ail","Sauce yaourt-ail"],
+ s:["Piquer les patates, micro-ondes 7 à 9 min dans un bol couvert avec 2 c.s. d'eau, jusqu'à tendres.","Les écraser une par une avec le fond d'un verre, huiler, saler.","Airfryer 200 °C, 12 à 15 min, jusqu'à bien doré.","Tremper dans la sauce yaourt."]},
+{n:"Patate au micro-ondes garnie",c:"ang",k:650,kn:"avec haché et fromage",u:["fromage","patates","yaourt","viande","legumes"],g:["mo"],t:"15 min",v:"1 assiette",vn:1,p:"1",fz:"Non pour la patate ; la garniture viande, oui.",
+ i:["1 grosse pomme de terre (250 à 300 g)","2 c.s. de yaourt + ciboulette + sel","Garniture : reste de haché, thon, fromage râpé ou légumes surgelés réchauffés"],
+ s:["Laver, piquer 6 à 8 fois à la fourchette.","Micro-ondes 5 min, retourner, puis 3 à 5 min, jusqu'à ce qu'un couteau entre sans résistance.","Option croustillant : 5 min d'airfryer à 200 °C.","Fendre, écraser l'intérieur, garnir."]},
+{n:"Hachis parmentier express",c:"fra",k:620,kn:"",u:["fromage","patates","viande","legumes"],g:["mo","po","af"],t:"35 min",v:"bol + poêle + plat",vn:3,p:"4",fz:"Oui, très bien, 3 mois : un des meilleurs plats à congeler.",b:"Faire x2 ou x3, congeler en barquettes, réchauffer 5 à 6 min au micro-ondes.",
+ i:["800 g de pommes de terre en cubes","500 g de viande hachée + 1 oignon","300 g de légumes surgelés (carottes, petits pois, haricots)","10 cl de lait + 30 g de beurre, muscade","Fromage râpé"],
+ s:["Patates + 4 c.s. d'eau dans un bol couvert, micro-ondes 12 à 15 min en remuant à mi-temps.","Pendant ce temps, poêler oignon, viande et légumes 10 min ; sel, poivre.","Écraser les patates avec lait chaud, beurre, sel et muscade.","Dans un plat qui rentre dans l'airfryer : viande, purée, fromage. 180 °C, 10 min. (Ou congeler à ce stade.)"]},
+{n:"One pot pasta lardons et légumes",c:"ita",k:900,kn:"pour 2 parts",u:["fromage","pates","legumes","viande","yaourt"],g:["ca"],t:"20 min",v:"1 casserole",vn:1,p:"2 à 3",fz:"Oui, 2 mois, mais les pâtes ramollissent : ajouter un fond d'eau au réchauffage.",
+ i:["250 g de pâtes courtes","650 ml d'eau + 1 cube de bouillon","250 g de légumes surgelés","150 g de lardons, jambon ou poulet en dés","3 c.s. de crème, fromage frais ou yaourt + fromage râpé"],
+ s:["Faire revenir les lardons 3 min dans la casserole.","Ajouter pâtes, eau, cube et légumes surgelés ; porter à ébullition.","Frémir 10 à 12 min en remuant souvent, jusqu'à ce que l'eau soit presque absorbée.","Hors du feu : crème ou yaourt, fromage, poivre."]},
+{n:"Bolognaise en grosse quantité",c:"ita",k:350,kn:"la sauce seule ; environ 710 avec 100 g de pâtes crues",u:["pates","viande","legumes"],g:["ca"],t:"45 min, dont 15 actives",v:"1 faitout",vn:1,p:"8",fz:"Oui, 3 à 4 mois, la sauce seule en sachets plats.",b:"Pensée pour ça : 1 kg de viande = 8 portions.",
+ i:["1 kg de viande hachée","2 oignons, 2 gousses d'ail","400 g de légumes surgelés (carottes, poivrons, mix méditerranéen)","2 boîtes de tomates concassées (2 × 400 g) + 2 c.s. de concentré","1 c.s. d'herbes de Provence, 1 c.c. de sucre, sel, poivre"],
+ s:["Dorer oignons et viande à feu vif 8 min.","Ajouter ail, légumes surgelés, concentré, tomates et herbes.","Mijoter à couvert 25 à 30 min à feu doux.","Servir une portion avec des pâtes ; refroidir le reste et congeler en portions."]},
+{n:"Pâtes crémeuses yaourt-citron, poulet et petits pois",c:"ita",k:800,kn:"",u:["fromage","pates","yaourt","viande","legumes"],g:["ca","po"],t:"20 min",v:"casserole + poêle",vn:2,p:"2",fz:"Non (sauce au yaourt).",
+ i:["200 g de pâtes","250 g de poulet en dés (ou reste de poulet)","150 g de petits pois ou d'épinards surgelés","1 yaourt (125 g) + 30 g de parmesan + zeste et jus d'1/2 citron + 1 gousse d'ail"],
+ s:["Cuire les pâtes ; ajouter les légumes surgelés dans l'eau 3 min avant la fin.","Poêler le poulet 6 à 7 min.","Égoutter en gardant un verre d'eau de cuisson.","Hors du feu, dans la casserole : yaourt, parmesan, citron, ail, pâtes, poulet, et un peu d'eau de cuisson pour lier."]},
+{n:"Légumes surgelés rôtis à l'airfryer",c:"fra",k:200,kn:"avec parmesan",u:["fromage","legumes"],g:["af"],t:"15 min",v:"le panier",vn:1,p:"2",fz:"Déjà surgelés : à faire au moment.",
+ i:["400 g de légumes surgelés (brocoli, haricots, chou-fleur, poêlée)","1 c.s. d'huile","Sel + 1 c.c. d'épices (ail, paprika ou curry)","Parmesan (option)"],
+ s:["Ne pas décongeler. Mélanger légumes, huile et épices directement dans le panier.","200 °C, 12 à 15 min, secouer 2 fois, en une seule couche si possible.","Option : parmesan les 2 dernières minutes.","Servir avec la sauce yaourt."]},
+{n:"Frittata vide-frigo à l'airfryer",c:"ita",k:550,kn:"pour 2 parts, avec lardons et fromage",u:["fromage","oeufs","legumes","patates","viande","yaourt"],g:["mo","af"],t:"25 min",v:"bol + moule",vn:2,p:"2 à 3",fz:"Oui, 2 mois en parts ; 1 min au micro-ondes.",
+ i:["5 œufs + 2 c.s. de yaourt ou de lait","200 g de légumes surgelés","1 pomme de terre cuite en dés (reste, option)","Lardons, jambon, fromage râpé","Sel, poivre"],
+ s:["Légumes au micro-ondes 2 à 3 min, égoutter.","Battre œufs, yaourt, sel et poivre, ajouter le reste.","Verser dans un moule huilé de 18 à 20 cm.","Airfryer 160 °C, 15 à 18 min, jusqu'à ce que le centre soit pris."]},
+{n:"Kefta à l'airfryer, sauce yaourt-menthe",c:"mar",k:460,kn:"sans accompagnement",u:["viande","yaourt"],g:["af"],t:"20 min",v:"saladier + panier",vn:2,p:"3 à 4 (16 boulettes)",fz:"Oui, 3 mois, crues (sur une plaque puis en sac) ou cuites.",b:"Se double facilement.",
+ i:["500 g de viande hachée (bœuf, agneau ou mélange)","1 petit oignon râpé","1 c.c. de cumin, 1 c.c. de paprika, 1/2 c.c. de cannelle (option), sel, poivre","Persil ou coriandre","Sauce yaourt-ail avec menthe"],
+ s:["Tout mélanger à la main, former 16 boulettes ou boudins.","Airfryer 200 °C, 10 à 12 min, retourner à mi-cuisson.","Servir avec du riz, des patates ou dans un pain, avec la sauce."]},
+{n:"Œufs à la turque (çılbır)",x:[["Piment d'Alep / pul biber (option)","épicerie turque ou orientale","pul biber"]],c:"tur",k:300,kn:"pour 2 œufs, sans le pain",u:["oeufs","yaourt"],g:["ca","mo"],t:"10 min",v:"casserole + bol",vn:2,p:"1 à 2",fz:"Non.",
+ i:["2 à 4 œufs","1 yaourt (125 g) à température ambiante + 1/2 gousse d'ail + sel","20 g de beurre + 1/2 c.c. de paprika (piment option)","Pain pour saucer"],
+ s:["Mélanger yaourt, ail et sel, étaler dans une assiette creuse.","Œufs mollets : 6 min dans l'eau bouillante, puis eau froide, écaler.","Beurre et paprika 30 s au micro-ondes, bol couvert.","Œufs sur le yaourt, beurre rouge par-dessus, pain à côté."]},
+{n:"Gratin dauphinois express",c:"fra",k:520,kn:"en plat principal",u:["patates","fromage"],g:["mo","af"],t:"35 min",v:"1 plat (verre ou céramique)",vn:1,p:"3 à 4",fz:"Possible, 2 mois, mais nettement meilleur frais.",
+ i:["800 g de pommes de terre en tranches de 2 à 3 mm, sans les rincer","20 cl de crème liquide entière + 10 cl de lait","1 gousse d'ail écrasée, sel, poivre, muscade","60 g de fromage râpé"],
+ s:["Dans un plat qui va au micro-ondes et à l'airfryer, mélanger crème, lait, ail, sel, poivre, muscade, puis les tranches.","Couvrir, micro-ondes 12 à 15 min en mélangeant à mi-temps, jusqu'à ce qu'une lame entre sans résistance.","Lisser, couvrir de fromage.","Airfryer 180 °C, 10 à 12 min, jusqu'à bien doré."]},
+{n:"Poulet à la crème et moutarde",c:"fra",k:550,kn:RIZ,u:["fromage","viande","legumes","riz"],g:["po","rc"],t:"25 min",v:"sauteuse + cuve",vn:2,p:"3",fz:"Oui, 3 mois.",b:"Se double sans souci.",
+ i:["500 g de poulet en dés","1 oignon, 1 c.s. d'huile","20 cl de crème liquide entière","1 à 2 c.s. de moutarde (Dijon ou à l'ancienne)","300 g de haricots verts ou brocoli surgelés"],
+ s:["Lancer le riz.","Dorer oignon et poulet 6 min.","Ajouter les légumes surgelés, couvrir 6 min.","Crème et moutarde, sel, poivre ; réduire 3 à 4 min à feu moyen."]},
+{n:"Gratin de pâtes vide-frigo",c:"fra",k:780,kn:"pour 2 parts",u:["fromage","pates","oeufs","legumes","viande"],g:["mo","af"],t:"20 min",v:"1 plat + 1 bol",vn:2,p:"2 à 3",fz:"Oui, 2 mois, en parts.",
+ i:["400 g de pâtes cuites (reste, ou 160 g crues)","100 g de jambon, lardons ou reste de viande","150 g de légumes surgelés","15 cl de crème + 1 œuf, sel, poivre, muscade","60 g de fromage râpé"],
+ s:["Légumes 2 à 3 min au micro-ondes.","Battre crème, œuf et assaisonnement dans un bol.","Dans un plat : pâtes, jambon, légumes, crème ; mélanger, fromage dessus.","Airfryer 180 °C, 12 à 15 min."]},
+{n:"Risotto au rice cooker",c:"ita",k:500,kn:"",u:["fromage","riz","legumes"],g:["rc"],t:"35 min, dont 5 actives",v:"cuve",vn:1,p:"3",fz:"Oui, 2 mois ; un peu d'eau au réchauffage, il sera moins crémeux.",
+ i:["250 g de riz à risotto (arborio, carnaroli)","1 oignon émincé + 30 g de beurre","75 cl de bouillon (1 cube)","150 g de petits pois ou champignons surgelés","50 g de parmesan râpé"],
+ s:["Riz, oignon, moitié du beurre, bouillon et légumes dans la cuve.","Cuisson normale (ou mode porridge si tu l'as).","À la fin, parmesan et reste du beurre, remuer énergiquement 1 min.","Trop épais : un peu d'eau chaude. Repos 2 min."]},
+{n:"Dahl coco-épinards au rice cooker",x:[["Garam masala","rayon épices ou épicerie indienne","garam masala"]],c:"ind",k:440,kn:"sans le riz ni le pain",u:["lentilles","legumes","riz","yaourt"],g:["rc"],t:"40 min, dont 5 actives",v:"cuve",vn:1,p:"4",fz:"Oui, 3 mois.",b:"Doubler si la cuve fait au moins 1,8 L, sans dépasser le trait max.",
+ i:["200 g de lentilles corail rincées","1 boîte de lait de coco (400 ml) + 300 ml d'eau","1 oignon émincé, 2 gousses d'ail, 1 c.c. de gingembre","1 c.s. de curry ou garam masala + 1 c.c. de curcuma + 1 c.c. de sel","200 g d'épinards surgelés (galets)"],
+ s:["Tout dans la cuve, mélanger. Rester sous le trait max : ça mousse.","Mode porridge ou soupe si tu l'as ; sinon cuisson normale, puis remuer et laisser 10 min en maintien au chaud.","Les lentilles doivent être fondues ; trop épais, rallonger d'eau.","Servir avec du riz, une cuillère de yaourt et du citron."]},
+{n:"Dahl tadka (lentilles corail, huile épicée)",x:[["Graines de cumin","rayon épices ou épicerie indienne","graines de cumin"],["Ghee (beurre clarifié, option)","rayon bio ou épicerie indienne","ghee"]],c:"ind",k:340,kn:RIZ,u:["lentilles","riz"],g:["ca","po"],t:"25 min",v:"casserole + petite poêle",vn:2,p:"3",fz:"Oui, 3 mois. Refaire le tadka au moment : 2 min.",
+ i:["200 g de lentilles corail rincées","800 ml d'eau, 1 c.c. de curcuma, 1 c.c. de sel","Tadka : 2 c.s. d'huile ou de ghee, 1 c.c. de graines de cumin, 2 gousses d'ail émincées, piment","1 tomate en dés (ou 2 c.s. de tomates concassées)","Coriandre (option)"],
+ s:["Lentilles, eau et curcuma à ébullition, écumer, frémir 20 min en remuant de temps en temps. Saler.","Tadka : huile chaude, cumin 30 s jusqu'à ce qu'il crépite, puis ail et piment 1 min sans brûler l'ail.","Ajouter la tomate, 2 min.","Verser le tadka grésillant sur le dahl, coriandre."]},
+{n:"Dahl crémeux de lentilles vertes (façon makhani)",x:[["Garam masala","rayon épices ou épicerie indienne","garam masala"]],c:"ind",k:460,kn:"sans le riz ni le pain",u:["lentilles","fromage"],g:["ca"],t:"45 min, dont 10 actives",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois.",b:"Se double facilement, idéal pour la congélation.",
+ i:["200 g de lentilles vertes ou beluga","1 oignon, 2 gousses d'ail, 1 c.c. de gingembre, 30 g de beurre","1 c.s. de garam masala + 1 c.c. de paprika + 1 c.c. de cumin","1 boîte de tomates concassées (400 g) + 400 ml d'eau","10 cl de crème liquide"],
+ s:["Fondre oignon, ail et gingembre dans le beurre 5 min, ajouter les épices 1 min.","Lentilles, tomates, eau : frémir à couvert 30 à 35 min, jusqu'à ce qu'elles soient tendres (rajouter de l'eau si besoin).","Écraser un tiers des lentilles à la cuillère pour épaissir.","Crème et sel, 2 min. Le vrai dal makhani se fait avec des lentilles noires urad et mijote des heures : ici, la version de semaine."]},
+{n:"Lentilles corail et haché façon keema",c:"ind",k:460,kn:"sans le riz ni le pain",u:["lentilles","viande","legumes","yaourt"],g:["po"],t:"30 min",v:"1 sauteuse",vn:1,p:"4",fz:"Oui, 3 mois.",b:"Se double dans un faitout.",
+ i:["400 g de viande hachée + 1 oignon + 1 c.s. d'huile","2 c.s. de curry, 2 gousses d'ail","150 g de lentilles corail rincées","1 boîte de tomates concassées (400 g) + 500 ml d'eau","150 g de petits pois surgelés, yaourt pour servir"],
+ s:["Dorer oignon et viande 6 min, ajouter ail et curry 1 min.","Lentilles, tomates, eau et sel : frémir 15 min en remuant.","Petits pois, 5 min.","Servir avec du riz ou du pain et une cuillère de yaourt."]},
+{n:"Souvlaki de poulet et tzatziki",c:"gre",k:480,kn:"sans la pita (+ 250 kcal par pain)",u:["viande","yaourt"],g:["af"],t:"25 min + 30 min de marinade",v:"saladier + panier",vn:2,p:"3",fz:"Oui, 3 mois, cru dans sa marinade.",b:"Se double : cuire en 2 fournées.",
+ i:["600 g de hauts de cuisse en cubes de 3 cm","3 c.s. d'huile d'olive, jus d'1 citron, 2 gousses d'ail râpées","1 c.s. d'origan séché, 1 c.c. de paprika, sel, poivre","Tzatziki : la sauce yaourt-ail avec du concombre","Pitas, tomate, oignon rouge"],
+ s:["Mélanger huile, citron, ail, origan, paprika et sel, ajouter le poulet : 30 min, ou une nuit.","Enfiler sur des pics en bois (option) ou étaler dans le panier.","200 °C, 14 à 16 min, retourner à mi-cuisson.","Réchauffer les pitas 1 min dans l'airfryer, garnir de poulet, tomate, oignon et tzatziki."]},
+{n:"Spanakorizo (riz aux épinards, citron et feta)",c:"gre",k:550,kn:"avec la feta",u:["riz","legumes","fromage"],g:["rc"],t:"45 min, dont 5 actives",v:"cuve",vn:1,p:"3",fz:"Oui, 2 mois, sans la feta. Congeler dans l'heure.",
+ i:["250 g de riz rincé","400 g d'épinards surgelés en galets","1 oignon émincé, 3 c.s. d'huile d'olive, 1/2 cube de bouillon","Eau au trait correspondant au riz, moins 4 c.s.","Jus d'1 citron, aneth (surgelé), 100 g de feta"],
+ s:["Riz, oignon, huile, cube et eau dans la cuve (retirer 4 c.s. : les épinards rendent beaucoup d'eau).","Poser les galets d'épinards sur le dessus, sans mélanger.","Cuisson normale, puis 10 min de repos.","Mélanger avec citron et aneth, émietter la feta dessus."]},
+{n:"Giouvetsi (orzo et poulet à la tomate, one pot)",c:"gre",k:460,kn:"avec la feta",u:["pates","viande","fromage"],g:["po"],t:"30 min",v:"1 sauteuse",vn:1,p:"4",fz:"Oui, 2 mois ; un fond d'eau au réchauffage.",b:"Se double dans un faitout.",
+ i:["400 g de poulet en dés (ou viande hachée)","1 oignon, 2 gousses d'ail, 1 c.s. d'huile d'olive","1 boîte de tomates concassées (400 g) + 600 ml de bouillon","250 g d'orzo","1/2 c.c. de cannelle, 1 c.c. d'origan, 50 g de feta"],
+ s:["Dorer oignon et poulet 5 min, ajouter ail, cannelle et origan.","Tomates et bouillon, porter à ébullition.","Ajouter l'orzo, 10 à 12 min à feu moyen en remuant souvent (ça accroche).","Hors du feu, feta émiettée par-dessus."],
+ x:[["Orzo (kritharaki, risoni)","rayon pâtes, parfois vendu sous le nom « langues d'oiseau »","orzo pates"]]},
+{n:"Tajine de poulet, citron confit et olives",c:"mar",k:580,kn:"sans la semoule (+ 270 kcal pour 75 g)",u:["viande"],g:["po"],t:"45 min, dont 10 actives",v:"1 sauteuse avec couvercle",vn:1,p:"4",fz:"Oui, 3 mois.",b:"Se double dans un faitout ; encore meilleur réchauffé.",
+ i:["800 g de hauts de cuisse","2 oignons émincés, 2 gousses d'ail, 3 c.s. d'huile d'olive","1 c.c. de gingembre, 1 c.c. de curcuma, 1 c.c. de ras el hanout, sel, poivre","1 citron confit en lanières + 100 g d'olives vertes","200 ml d'eau, coriandre ou persil"],
+ s:["Dorer le poulet 5 min dans l'huile, ajouter oignons, ail et épices, 3 min.","Eau, couvrir, mijoter 25 min à feu doux.","Citron confit et olives, 10 min à découvert pour réduire la sauce.","Herbes, servir avec semoule ou pain."],
+ x:[["Citron confit","rayon monde ou épicerie orientale (bocal)","citron confit"],["Ras el hanout","rayon épices ou épicerie orientale","ras el hanout"]]},
+{n:"Couscous express merguez et légumes",c:"mar",k:710,kn:"plat complet, 2 merguez par personne",u:["viande","legumes"],g:["mo","af","ca"],t:"30 min",v:"casserole + saladier + panier",vn:3,p:"4",fz:"Oui, 3 mois : légumes-bouillon et merguez à part ; la semoule se refait en 5 min.",b:"Le bouillon se fait en double sans effort.",
+ i:["8 merguez","500 g de légumes pour couscous surgelés (ou mix légumes)","1 boîte de pois chiches égouttés, 1 c.s. de concentré de tomate","1 c.s. de ras el hanout, 1 cube de bouillon, 600 ml d'eau","250 g de semoule moyenne + 20 g de beurre + 250 ml d'eau bouillante salée"],
+ s:["Casserole : légumes surgelés, pois chiches, concentré, ras el hanout, cube et eau ; 20 min à frémissement.","Airfryer : merguez 200 °C, 10 à 12 min.","Semoule : verser l'eau bouillante, couvrir 5 min, ajouter le beurre, égrener à la fourchette.","Servir semoule, légumes, bouillon et merguez, harissa à côté."],
+ x:[["Ras el hanout","rayon épices ou épicerie orientale","ras el hanout"],["Harissa","rayon monde (tube ou boîte)","harissa"]]},
+{n:"Kefta mkaouara (boulettes, tomate et œufs)",c:"mar",k:630,kn:"sans le pain",u:["viande","oeufs"],g:["po"],t:"30 min",v:"poêle avec couvercle + saladier",vn:2,p:"3",fz:"Oui, 3 mois, sans les œufs : les casser au réchauffage.",
+ i:["500 g de viande hachée + 1 c.c. de cumin, 1 c.c. de paprika, persil, sel","1 oignon, 2 gousses d'ail, 1 c.s. d'huile d'olive","2 boîtes de tomates concassées (2 × 400 g) + 1 c.c. de cumin","4 œufs","Coriandre, pain pour saucer"],
+ s:["Mélanger viande et épices, former des petites boulettes.","Poêle : oignon, ail, tomates, cumin, sel, 10 min.","Ajouter les boulettes, couvrir, 10 min en les retournant une fois.","Creuser 4 trous, casser les œufs, couvrir 5 à 7 min jusqu'à ce que les blancs soient pris."]},
+{n:"Oyakodon (poulet et œuf sur riz)",c:"jap",k:720,kn:"riz compris",u:["viande","oeufs","riz"],g:["po","rc"],t:"20 min",v:"petite poêle + cuve",vn:2,p:"2",fz:"Non (œuf coulant). Le poulet en sauce, sans œuf, oui.",
+ i:["150 g de riz japonais ou rond","300 g de hauts de cuisse en lamelles, 1 oignon émincé","100 ml de dashi (1/2 c.c. de dashi en poudre + eau)","2 c.s. de sauce soja, 2 c.s. de mirin, 1 c.s. de sucre","3 à 4 œufs, ciboule"],
+ s:["Lancer le riz.","Petite poêle : dashi, soja, mirin, sucre et oignon, 3 min à frémissement.","Ajouter le poulet, 6 à 7 min jusqu'à ce qu'il soit cuit.","Verser les œufs à peine battus, couvrir 1 à 2 min (ils restent coulants), faire glisser sur le riz."],
+ x:[["Mirin","rayon asiatique ou épicerie asiatique","mirin"],["Dashi en poudre (hondashi)","épicerie asiatique","dashi poudre"]]},
+{n:"Takikomi gohan (riz japonais poulet-légumes)",c:"jap",k:500,kn:"plat complet",u:["riz","viande","legumes"],g:["rc"],t:"50 min, dont 5 actives",v:"cuve",vn:1,p:"3",fz:"Oui, 1 mois, en boules filmées. Congeler dans l'heure.",
+ i:["300 g de riz japonais ou rond, rincé jusqu'à eau claire","2 c.s. de soja, 2 c.s. de mirin, 1 c.c. de dashi en poudre","Eau jusqu'au trait 2, assaisonnements compris","200 g de poulet en petits dés","200 g de champignons et carottes surgelés"],
+ s:["Riz, soja, mirin et dashi dans la cuve, puis eau jusqu'au trait 2.","Poser poulet et légumes sur le riz, sans mélanger.","Cuisson normale, 10 min de repos.","Mélanger délicatement ; se mange aussi froid, en onigiri."],
+ x:[["Mirin","rayon asiatique ou épicerie asiatique","mirin"],["Dashi en poudre","épicerie asiatique","dashi poudre"]]},
+{n:"Karaage (poulet frit japonais) à l'airfryer",c:"jap",k:410,kn:"sans le riz ni la mayonnaise",u:["viande"],g:["af"],t:"30 min + 20 min de marinade",v:"saladier + panier",vn:2,p:"3",fz:"Oui, 2 mois, cuit ; 5 min d'airfryer à 200 °C pour réchauffer.",b:"Se double : cuire en 2 fournées.",
+ i:["600 g de hauts de cuisse en gros morceaux","2 c.s. de sauce soja, 1 c.s. de mirin ou de saké","1 c.c. de gingembre râpé, 1 gousse d'ail","5 c.s. de fécule de pomme de terre (ou maïzena)","1 c.s. d'huile en spray ou au pinceau, citron"],
+ s:["Mariner le poulet avec soja, mirin, gingembre et ail, 20 min.","Égoutter, rouler dans la fécule, laisser 5 min qu'elle s'humidifie.","Huiler les morceaux, airfryer 200 °C, 12 à 15 min, retourner à mi-cuisson.","Servir avec citron, riz, et mayonnaise japonaise."],
+ x:[["Mayonnaise japonaise (Kewpie)","épicerie asiatique","mayonnaise kewpie"],["Mirin","rayon asiatique","mirin"]]},
+{n:"Curry japonais en grosse quantité",c:"jap",k:400,kn:RIZ,u:["viande","patates","legumes","riz"],g:["ca","rc"],t:"35 min",v:"faitout + cuve",vn:2,p:"6",fz:"Oui, 3 mois. Les patates deviennent farineuses : coupe-les petites ou remplace-les par des légumes surgelés.",b:"Pensé pour : 1/2 boîte de roux = 6 portions, 1 boîte = 10 à 12.",
+ i:["700 g de poulet ou de bœuf en dés","2 oignons, 1 c.s. d'huile","400 g de pommes de terre en dés","300 g de carottes ou de légumes surgelés","1/2 boîte de roux de curry japonais (≈ 120 g) + 900 ml d'eau"],
+ s:["Dorer oignons et viande 6 min.","Patates, légumes et eau : frémir 15 min à couvert.","Hors du feu, dissoudre les blocs de roux en remuant.","Remettre 5 min à feu doux jusqu'à ce que ça épaississe. Servir sur du riz."],
+ x:[["Roux de curry japonais (Golden Curry, Vermont Curry)","rayon asiatique ou épicerie asiatique","golden curry japonais"]]},
+{n:"Shawarma de poulet à l'airfryer",c:"ara",k:430,kn:"sans le pain (+ 250 kcal par pita)",u:["viande","yaourt"],g:["af"],t:"25 min + 30 min de marinade",v:"saladier + panier",vn:2,p:"3",fz:"Oui, 3 mois, cru dans sa marinade ou cuit tranché.",b:"Se double : cuire en 2 fournées.",
+ i:["600 g de hauts de cuisse","2 c.s. de yaourt, 2 c.s. d'huile, jus d'1 citron, 2 gousses d'ail","2 c.s. d'épices shawarma (ou 1 c.c. chacune de cumin, paprika, coriandre + 1/2 c.c. de curcuma et de cannelle)","Sauce : 3 c.s. de yaourt + 1 c.s. de tahini + citron + sel","Pitas, salade, tomate, pickles"],
+ s:["Mariner le poulet dans yaourt, huile, citron, ail et épices : 30 min, ou une nuit.","Airfryer 200 °C, 15 à 18 min, retourner à mi-cuisson.","Laisser reposer 3 min, trancher finement.","Garnir les pitas : poulet, crudités, sauce au tahini."],
+ x:[["Épices shawarma","épicerie orientale ou rayon épices","epices shawarma"],["Tahini (crème de sésame)","rayon bio ou épicerie orientale","tahini creme de sesame"]]},
+{n:"Mujaddara (lentilles, riz et oignons frits)",c:"ara",k:500,kn:"sans le yaourt",u:["lentilles","riz","yaourt"],g:["rc","af"],t:"45 min, dont 10 actives",v:"cuve + panier",vn:2,p:"3",fz:"Oui, 3 mois ; oignons à part, recroustillés 3 min à l'airfryer.",b:"Se double si la cuve le permet.",
+ i:["150 g de lentilles vertes rincées","150 g de riz basmati rincé","600 ml d'eau ou de bouillon, 1 c.c. de cumin, sel","3 oignons émincés finement + 2 c.s. d'huile","Yaourt nature et salade pour servir"],
+ s:["Lentilles, riz, eau, cumin et sel dans la cuve, cuisson normale.","Pendant ce temps, oignons + huile dans le panier : 170 °C, 15 à 20 min, secouer toutes les 5 min jusqu'à ce qu'ils soient bien dorés.","Mélanger la moitié des oignons au riz-lentilles.","Servir avec le reste des oignons dessus et du yaourt."]},
+{n:"Shakshuka (œufs pochés, sauce poivron-tomate)",c:"ara",k:480,kn:"2 œufs par personne, sans le pain",u:["oeufs","legumes","fromage"],g:["po"],t:"25 min",v:"1 poêle avec couvercle",vn:1,p:"2",fz:"Oui, 3 mois, la sauce seule ; casser les œufs au réchauffage.",b:"Fais la sauce en triple et congèle-la.",
+ i:["300 g de poivrons surgelés en lanières, 1 oignon, 2 gousses d'ail","2 c.s. d'huile d'olive, 1 c.c. de cumin, 1 c.c. de paprika, piment","1 boîte de tomates concassées (400 g)","4 œufs","50 g de feta, coriandre, pain"],
+ s:["Poêle : huile, oignon et poivrons surgelés, 8 min à feu vif.","Ail et épices 1 min, puis tomates et sel, 10 min à frémissement.","Creuser 4 trous, casser les œufs, couvrir 5 à 7 min.","Feta et coriandre, servir dans la poêle avec du pain."],
+ x:[["Harissa (option, pour relever)","rayon monde","harissa"]]},
+{n:"Dahl coco-tomate aux épices (grande marmite)",c:"ind",k:520,kn:"sans le naan (+ 300 kcal par naan)",u:["lentilles"],g:["ca"],t:"40 min",v:"1 faitout",vn:1,p:"5 à 6",fz:"Oui, 3 mois. Ajouter le citron vert au réchauffage.",b:"Pensé pour 5 à 6 : congèle le reste en portions.",
+ i:["400 g de lentilles corail","2 c.s. de ghee ou d'huile, 4 gousses de cardamome","1 gros oignon, 3 gousses d'ail, 1 c.s. de gingembre râpé","1 c.c. de cumin, 1 c.s. de curry, 1 c.c. de curcuma, piment (option), 1 c.c. de garam masala","1 L d'eau, 400 g de tomates concassées, 400 ml de lait de coco","1 c.c. de sel, 1/2 à 1 citron vert, coriandre, naans"],
+ s:["Rincer les lentilles jusqu'à ce que l'eau soit presque claire.","Ghee à feu moyen : cardamome écrasée puis oignon, 5 min ; ail et gingembre, 1 min ; cumin, curry, curcuma et piment, 30 s sans brûler.","Lentilles et 1 L d'eau : frémir à demi-couvert 15 à 20 min en remuant souvent (ça accroche en fin de cuisson).","Tomates, 5 à 10 min à découvert.","Lait de coco, garam masala et sel, 5 min. Trop épais : un verre d'eau ; trop liquide : quelques minutes sans couvercle.","Hors du feu : citron vert et coriandre. Naans 1 min par face à la poêle, ou 2 à 3 min à l'airfryer à 180 °C."],
+ x:[["Garam masala","rayon épices ou épicerie indienne","garam masala"],["Cardamome verte en gousses","rayon épices ou épicerie indienne","cardamome verte gousses"],["Ghee (option)","rayon bio ou épicerie indienne","ghee"]]},
+{n:"Dahl méditerranéen (courgette, feta, citron)",c:"gre",k:470,kn:"avec la feta",u:["lentilles","legumes","fromage"],g:["ca"],t:"30 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois, sans la feta.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon, 2 gousses d'ail, 2 c.s. d'huile d'olive","1 c.c. de paprika fumé, 1 c.c. de thym","1 boîte de tomates concassées (400 g) + 500 ml d'eau","300 g de courgette en dés (fraîche ou surgelée)","100 g de feta, jus d'1/2 citron"],
+ s:["Huile, oignon 5 min, puis ail, paprika fumé et thym 1 min.","Lentilles, tomates, eau et sel : frémir 5 min.","Ajouter la courgette, 15 min en remuant.","Hors du feu : citron, feta émiettée par-dessus."],
+ x:[["Paprika fumé (pimentón)","rayon épices","paprika fume"]]},
+{n:"Dahl coco-citron vert façon thaï",c:"tha",k:550,kn:RIZ,u:["lentilles"],g:["ca"],t:"25 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois. Citron vert et coriandre au moment.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon ou 2 échalotes, 2 gousses d'ail, 1 c.s. de gingembre râpé, 1 c.s. d'huile","1 tige de citronnelle écrasée (ou 1 c.c. en pâte), 1 piment","1 boîte de lait de coco (400 ml) + 400 ml d'eau","1 à 2 c.s. de sauce soja, jus d'1 citron vert, coriandre"],
+ s:["Huile, oignon 4 min, puis ail, gingembre, citronnelle et piment 1 min.","Lentilles, lait de coco et eau : frémir 18 à 20 min en remuant.","Retirer la tige de citronnelle, ajouter la sauce soja.","Hors du feu : citron vert et coriandre. Riz à côté."],
+ x:[["Citronnelle (fraîche, surgelée ou en pâte)","rayon asiatique ou épicerie asiatique","citronnelle"]]},
+{n:"Dahl tomate-basilic à l'italienne",c:"ita",k:450,kn:"avec mozzarella",u:["lentilles","fromage"],g:["ca","af"],t:"30 min",v:"casserole (+ plat pour gratiner)",vn:1,p:"3",fz:"Oui, 3 mois, sans le fromage.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon, 3 gousses d'ail, 2 c.s. d'huile d'olive","1 boîte de tomates concassées (400 g) + 500 ml d'eau","1 c.c. d'origan, basilic frais ou surgelé","40 g de parmesan ou 1 mozzarella"],
+ s:["Huile, oignon 5 min, ail et origan 1 min.","Lentilles, tomates, eau et sel : frémir 18 à 20 min en remuant.","Hors du feu : basilic et parmesan.","Version gratinée : dans un plat, mozzarella dessus, 5 min d'airfryer à 200 °C."]},
+{n:"Dahl au curry japonais",c:"jap",k:480,kn:RIZ,u:["lentilles","patates","legumes","riz"],g:["ca"],t:"30 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois ; patates coupées petites pour qu'elles restent bonnes.",b:"Se double : 1/2 boîte de roux pour 400 g de lentilles.",
+ i:["200 g de lentilles corail rincées","1 oignon, 1 c.s. d'huile","200 g de carottes en rondelles (fraîches ou surgelées)","300 g de pommes de terre en petits dés","900 ml d'eau + 2 blocs de roux de curry japonais doux (≈ 1/4 de boîte)"],
+ s:["Huile, oignon 4 min.","Carottes, patates, lentilles et eau : frémir 20 min jusqu'à ce que les patates soient tendres.","Hors du feu, dissoudre le roux en remuant.","Remettre 3 à 5 min à feu doux : ça épaissit beaucoup. Servir sur du riz."],
+ x:[["Roux de curry japonais doux (Golden Curry mild)","rayon asiatique ou épicerie asiatique","golden curry mild"]]},
+{n:"Dahl marocain (pois chiches, citron confit)",c:"mar",k:470,kn:"sans le pain",u:["lentilles","legumes"],g:["ca"],t:"30 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon, 2 gousses d'ail, 2 c.s. d'huile d'olive","1 c.c. de cumin, 1 c.c. de paprika, 1/4 c.c. de cannelle, 1/2 c.c. de gingembre","1 boîte de tomates concassées (400 g) + 500 ml d'eau","150 g de carottes en dés + 1 boîte de pois chiches égouttés","1/2 citron confit en petits dés, coriandre"],
+ s:["Huile, oignon 5 min, ail et épices 1 min.","Lentilles, carottes, tomates, eau et sel : frémir 15 min.","Pois chiches et citron confit, 5 min.","Coriandre, servir avec du pain."],
+ x:[["Citron confit","rayon monde ou épicerie orientale","citron confit"]]},
+{n:"Dahl d'automne (courge, muscade, noisettes)",c:"fra",k:610,kn:"avec la crème",u:["lentilles","legumes","fromage"],g:["ca","po"],t:"30 min",v:"casserole + petite poêle",vn:2,p:"3",fz:"Oui, 3 mois, sans les noisettes.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon, 1 c.s. de beurre ou d'huile","400 g de butternut ou potimarron en cubes (frais ou surgelés)","600 ml d'eau + 1/2 cube de bouillon, thym, muscade","20 cl de crème ou de lait de coco","30 g de noisettes concassées"],
+ s:["Beurre, oignon 5 min.","Lentilles, courge, eau, cube et thym : frémir 20 min, jusqu'à ce que la courge s'écrase.","Crème, muscade, sel ; écraser grossièrement à la cuillère.","Noisettes grillées 3 min à sec à la poêle, par-dessus."]},
+{n:"Dahl épicé mexicain (maïs, poivron, avocat)",c:"mex",k:430,kn:"avec l'avocat",u:["lentilles","legumes"],g:["ca"],t:"30 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois, sans l'avocat.",b:"Se double sans souci.",
+ i:["200 g de lentilles corail rincées","1 oignon, 2 gousses d'ail, 1 c.s. d'huile","1 c.c. de cumin, 1 c.c. de paprika fumé, piment ou chipotle","1 boîte de tomates concassées (400 g) + 500 ml d'eau","200 g de poivrons surgelés + 1 petite boîte de maïs égoutté","1 avocat, 1 citron vert, coriandre"],
+ s:["Huile, oignon et poivrons 6 min, puis ail et épices 1 min.","Lentilles, tomates, eau et sel : frémir 18 min.","Maïs, 2 min.","Hors du feu : citron vert ; servir avec avocat en dés et coriandre (et chips de maïs si tu en as)."],
+ x:[["Paprika fumé (pimentón)","rayon épices","paprika fume"],["Piment chipotle (option)","épicerie latino ou en ligne","piment chipotle"]]},
+{n:"Dahl rustique poireaux-moutarde (lentilles vertes)",c:"fra",k:590,kn:"avec lardons et crème",u:["lentilles","legumes","viande","fromage"],g:["ca"],t:"40 min",v:"1 casserole",vn:1,p:"3",fz:"Oui, 3 mois.",b:"Se double sans souci.",
+ i:["200 g de lentilles vertes (du Puy ou blondes)","150 g de lardons (option), 20 g de beurre","300 g de poireaux émincés (frais ou surgelés) + 150 g de carottes en dés","800 ml de bouillon, 2 branches de thym","10 cl de crème + 1 c.s. de moutarde à l'ancienne"],
+ s:["Lardons 3 min dans la casserole, puis beurre, poireaux et carottes, 5 min.","Lentilles, bouillon et thym : frémir 25 à 30 min, jusqu'à ce que les lentilles soient tendres mais entières.","Écraser un quart des lentilles à la cuillère pour lier.","Hors du feu : crème et moutarde, poivre ; sel seulement à la fin (les lardons salent)."]}
+];
+const st={c:"",g:"",fz:false,few:false};
+const tabs=document.getElementById("tabs"),band=document.getElementById("band"),grid=document.getElementById("grid"),fil=document.getElementById("filters");
+const count=k=>k==="tout"?R.length:R.filter(r=>r.u.includes(k)).length;
+tabs.innerHTML=Object.entries(ING).map(([k,v])=>`<a href="#${k}" id="tab-${k}" style="--c:${v.c}">${v.n}<span>${count(k)}</span></a>`).join("");
+function filters(){
+  fil.innerHTML=`<span class="lab">Avec</span>`+[["","Tous"],...Object.entries(GEAR)].map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${st.g===k}">${n}</button>`).join("")
+  +`<span class="brk"></span><span class="lab">Cuisine</span>`+[["","Toutes"],...Object.entries(CUI)].map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${st.c===k}">${n}</button>`).join("")
+  +`<span class="brk"></span><label><input type="checkbox" id="f-fz" ${st.fz?"checked":""}>Congelable</label><label><input type="checkbox" id="f-few" ${st.few?"checked":""}>2 choses à laver max</label>`;
+}
+function card(r){
+  const fzOk=!/^(Non|Déjà)/.test(r.fz);
+  return `<article class="card"><h3>${r.n}</h3>
+  <div class="uses">${r.u.map(k=>`<a href="#${k}" style="--c:${ING[k].c}">${ING[k].n}</a>`).join("")}</div>
+  <div class="meta"><span class="cu">${CUI[r.c]}</span><span>${r.t}</span>${r.g.length?r.g.map(g=>`<span>${GEAR[g]}</span>`).join(""):"<span>Sans cuisson</span>"}<span>À laver : ${r.v}</span><span>${r.p} pers.</span><span>≈ ${r.k} kcal/pers.</span>${fzOk?'<span class="fz">Congelable</span>':""}</div>
+  <div class="body"><div><h4>Ingrédients</h4><ul>${r.i.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><h4>Étapes</h4><ol>${r.s.map(x=>`<li>${x}</li>`).join("")}</ol></div></div>
+  <div class="notes"><div><b>Calories :</b> ≈ ${r.k} kcal par portion${r.kn?", "+r.kn:""}.</div><div><b>Congélation :</b> ${r.fz}</div>${r.x?`<div><b>À trouver :</b> ${r.x.map(([n,w,q])=>`<a href="https://www.amazon.fr/s?k=${encodeURIComponent(q)}" target="_blank" rel="noopener">${n}</a> (${w})`).join(" ; ")}</div>`:""}${r.b?`<div><b>Grosse quantité :</b> ${r.b}</div>`:""}</div></article>`;
+}
+function render(){
+  const h=location.hash.slice(1),k=ING[h]?h:"yaourt",v=ING[k];
+  for(const a of tabs.querySelectorAll("a"))a.id==="tab-"+k?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  band.style.setProperty("--c",v.c);
+  const base=R.filter(r=>k==="tout"||r.u.includes(k));
+  const list=base.filter(r=>(!st.c||r.c===st.c||(GROUP[st.c]||[]).includes(r.c))&&(!st.g||r.g.includes(st.g))&&(!st.fz||!/^(Non|Déjà)/.test(r.fz))&&(!st.few||r.vn<=2));
+  band.innerHTML=`<div class="wrap"><div><h2>${v.n}</h2><div class="count">${base.length} recette${base.length>1?"s":""}</div></div><div class="tip"><b>Bon à savoir</b>${v.tip}</div></div>`;
+  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty">Aucune recette avec ces filtres. Retire un filtre pour en voir plus.</div>`;
+  filters();
+}
+fil.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if("g" in b.dataset)st.g=b.dataset.g;if("c" in b.dataset)st.c=b.dataset.c;render()});
+fil.addEventListener("change",e=>{if(e.target.id==="f-fz")st.fz=e.target.checked;if(e.target.id==="f-few")st.few=e.target.checked;render()});
+addEventListener("hashchange",()=>{render();document.getElementById("tabs").scrollIntoView({block:"nearest"})});
+render();
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

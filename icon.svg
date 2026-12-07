@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#1d1a17"/>
+<g id="bars">
+<rect x="96" y="124" width="320" height="58" rx="16" fill="#f6cd4c"/>
+<rect x="96" y="204" width="262" height="58" rx="16" fill="#8cc46b"/>
+<rect x="96" y="284" width="296" height="58" rx="16" fill="#ea7a6c"/>
+<rect x="96" y="364" width="214" height="58" rx="16" fill="#dfe9f5"/>
+</g>
+</svg>
