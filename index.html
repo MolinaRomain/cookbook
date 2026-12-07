@@ -31,6 +31,10 @@ h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:
 header.top{padding:22px 0 0}
 header.top h1{font-size:clamp(26px,3.4vw,34px)}
 header.top p{margin:4px 0 0;color:var(--soft);max-width:70ch}
+.search{margin-top:16px;max-width:640px}
+.search label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.search input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px}
+.search input:focus{outline:none;border-color:var(--ink)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;scrollbar-width:thin}
 .tabs a{flex:none;text-decoration:none;color:#1d1a17;background:var(--c);padding:12px 16px 10px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;opacity:.72;transform:translateY(4px);transition:transform .15s,opacity .15s}
 .tabs a span{font-size:13px;background:rgba(255,255,255,.55);border-radius:99px;padding:0 7px}
@@ -80,6 +84,7 @@ footer{padding:20px 0 40px;color:var(--soft);font-size:14px}
 <header class="top wrap">
   <h1>Cookbook anti-gaspi</h1>
   <p>Des recettes rapides rangées par ce qui traîne au frigo. Rice cooker, airfryer, micro-ondes, poêle, casserole : le moins de vaisselle possible.</p>
+  <div class="search"><label for="q">Rechercher une recette</label><input type="search" id="q" placeholder="feta, airfryer, coco, dahl…" autocomplete="off" enterkeyhint="search"></div>
   <nav class="tabs" id="tabs" aria-label="Ingrédients"></nav>
 </header>
 <section class="band" id="band"></section>
@@ -285,7 +290,11 @@ const R=[
  i:["200 g de lentilles vertes (du Puy ou blondes)","150 g de lardons (option), 20 g de beurre","300 g de poireaux émincés (frais ou surgelés) + 150 g de carottes en dés","800 ml de bouillon, 2 branches de thym","10 cl de crème + 1 c.s. de moutarde à l'ancienne"],
  s:["Lardons 3 min dans la casserole, puis beurre, poireaux et carottes, 5 min.","Lentilles, bouillon et thym : frémir 25 à 30 min, jusqu'à ce que les lentilles soient tendres mais entières.","Écraser un quart des lentilles à la cuillère pour lier.","Hors du feu : crème et moutarde, poivre ; sel seulement à la fin (les lardons salent)."]}
 ];
-const st={c:"",g:"",fz:false,few:false};
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const esc=t=>t.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+for(const r of R)r.h=norm([r.n,CUI[r.c],r.t,r.v,r.fz,r.b||"",r.kn||"",...r.u.map(k=>ING[k].n),...r.g.map(g=>GEAR[g]),r.g.length?"":"sans cuisson",...r.i,...r.s,...(r.x||[]).map(x=>x[0])].join(" "));
+const qi=document.getElementById("q");
+const st={q:"",c:"",g:"",fz:false,few:false};
 const tabs=document.getElementById("tabs"),band=document.getElementById("band"),grid=document.getElementById("grid"),fil=document.getElementById("filters");
 const count=k=>k==="tout"?R.length:R.filter(r=>r.u.includes(k)).length;
 tabs.innerHTML=Object.entries(ING).map(([k,v])=>`<a href="#${k}" id="tab-${k}" style="--c:${v.c}">${v.n}<span>${count(k)}</span></a>`).join("");
@@ -303,15 +312,17 @@ function card(r){
   <div class="notes"><div><b>Calories :</b> ≈ ${r.k} kcal par portion${r.kn?", "+r.kn:""}.</div><div><b>Congélation :</b> ${r.fz}</div>${r.x?`<div><b>À trouver :</b> ${r.x.map(([n,w,q])=>`<a href="https://www.amazon.fr/s?k=${encodeURIComponent(q)}" target="_blank" rel="noopener">${n}</a> (${w})`).join(" ; ")}</div>`:""}${r.b?`<div><b>Grosse quantité :</b> ${r.b}</div>`:""}</div></article>`;
 }
 function render(){
-  const h=location.hash.slice(1),k=ING[h]?h:"yaourt",v=ING[k];
-  for(const a of tabs.querySelectorAll("a"))a.id==="tab-"+k?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
-  band.style.setProperty("--c",v.c);
-  const base=R.filter(r=>k==="tout"||r.u.includes(k));
+  const h=location.hash.slice(1),k=ING[h]?h:"yaourt",v=ING[k],words=norm(st.q).split(/\s+/).filter(Boolean);
+  for(const a of tabs.querySelectorAll("a"))a.id==="tab-"+k&&!words.length?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  band.style.setProperty("--c",words.length?ING.tout.c:v.c);
+  const base=words.length?R.filter(r=>words.every(w=>r.h.includes(w))):R.filter(r=>k==="tout"||r.u.includes(k));
   const list=base.filter(r=>(!st.c||r.c===st.c||(GROUP[st.c]||[]).includes(r.c))&&(!st.g||r.g.includes(st.g))&&(!st.fz||!/^(Non|Déjà)/.test(r.fz))&&(!st.few||r.vn<=2));
-  band.innerHTML=`<div class="wrap"><div><h2>${v.n}</h2><div class="count">${base.length} recette${base.length>1?"s":""}</div></div><div class="tip"><b>Bon à savoir</b>${v.tip}</div></div>`;
+  band.innerHTML=words.length?`<div class="wrap"><div><h2>Recherche</h2><div class="count">${base.length} recette${base.length>1?"s":""} pour « ${esc(st.q.trim())} »</div></div><div class="tip"><b>Dans toutes les recettes</b>Noms, ingrédients, étapes, cuisines, appareils et notes. Plusieurs mots : les recettes qui les contiennent tous. Clique un onglet pour revenir au classement par ingrédient.</div></div>`:`<div class="wrap"><div><h2>${v.n}</h2><div class="count">${base.length} recette${base.length>1?"s":""}</div></div><div class="tip"><b>Bon à savoir</b>${v.tip}</div></div>`;
   grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty">Aucune recette avec ces filtres. Retire un filtre pour en voir plus.</div>`;
   filters();
 }
+qi.addEventListener("input",()=>{st.q=qi.value;render()});
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||!st.q)return;st.q="";qi.value="";if(a.getAttribute("href")===location.hash)render()});
 fil.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if("g" in b.dataset)st.g=b.dataset.g;if("c" in b.dataset)st.c=b.dataset.c;render()});
 fil.addEventListener("change",e=>{if(e.target.id==="f-fz")st.fz=e.target.checked;if(e.target.id==="f-few")st.few=e.target.checked;render()});
 addEventListener("hashchange",()=>{render();document.getElementById("tabs").scrollIntoView({block:"nearest"})});
