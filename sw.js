@@ -1,5 +1,5 @@
 // Bump V when a file other than index.html changes (index.html is always fetched fresh when online).
-const V = 'cookbook-v1';
+const V = 'cookbook-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,10 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-const put = (req, res) => { if (res.ok || res.type === 'opaque') caches.open(V).then(c => c.put(req, res.clone())); return res; };
+const put = (req, res) => {
+  if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
+  return res;
+};
 
 self.addEventListener('fetch', e => {
   const req = e.request;
